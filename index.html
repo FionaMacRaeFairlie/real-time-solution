@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Polling vs WebSockets</title>
+    <style>
+      body {
+        font-family: Arial;
+        margin: 20px;
+      }
+      .container {
+        display: flex;
+        gap: 40px;
+      }
+      .column {
+        width: 50%;
+      }
+      #content,
+      #wscontent {
+        background: #f4f4f4;
+        padding: 10px;
+        min-height: 200px;
+        white-space: pre-line;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Polling vs WebSockets</h1>
+
+    <div class="container">
+      <div class="column">
+        <h2>Polling</h2>
+        <div id="content"></div>
+      </div>
+
+      <div class="column">
+        <h2>WebSocket</h2>
+        <div id="wscontent"></div>
+      </div>
+    </div>
+
+    <script>
+      window.onload = function () {
+        // ------------------------------------------------
+        // POLLING
+        // ------------------------------------------------
+        const pollingDiv = document.getElementById("content");
+        pollingDiv.textContent = "Starting polling...\n";
+
+        setInterval(() => {
+          fetch("/value")
+            .then((res) => res.text())
+            .then((text) => {
+              pollingDiv.textContent += text + "\n";
+            });
+        }, 3000);
+
+        // ------------------------------------------------
+        // WEBSOCKET
+        // ------------------------------------------------
+        const wsDiv = document.getElementById("wscontent");
+        wsDiv.textContent = "Starting WebSocket...\n";
+
+        const ws = new WebSocket("ws://localhost:3000");
+
+        ws.onopen = () => {
+          console.log("WebSocket connected");
+        };
+
+        ws.onmessage = (event) => {
+          wsDiv.textContent += event.data + "\n";
+        };
+
+        ws.onerror = (err) => {
+          console.error("WebSocket error", err);
+        };
+      };
+    </script>
+  </body>
+</html>
